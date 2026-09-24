@@ -38,6 +38,7 @@ import {
 import usePageMetadata from "../hooks/usePageMetadata";
 import PageTitle from "../components/PageTitle";
 import WholesalePriceCalculatorFeature from "../features/wholesale-price-calculator/WholesalePriceCalculatorFeature";
+import Ad from "../components/Ad";
 
 function WholesalePriceCalculator() {
   usePageMetadata({
@@ -107,6 +108,11 @@ function WholesalePriceCalculator() {
 
       {/* ツール本体 */}
       <WholesalePriceCalculatorFeature />
+
+      {/* ツール直下の広告枠 */}
+      <Box my={4}>
+        <Ad position="inline" />
+      </Box>
 
       {/* 実務解説コンテンツエリア */}
       <VStack

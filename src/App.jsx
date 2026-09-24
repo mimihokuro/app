@@ -60,9 +60,9 @@ function App() {
             >
               <Outlet />
             </Box>
-            {/* <Box className="mt-8">
-              <Ad />
-            </Box> */}
+            <Box className="mt-8 mb-4">
+              <Ad position="footer" />
+            </Box>
             <Footer />
           </Box>
         </Box>

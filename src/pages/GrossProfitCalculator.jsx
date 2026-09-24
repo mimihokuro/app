@@ -36,6 +36,7 @@ import {
 import usePageMetadata from "../hooks/usePageMetadata";
 import PageTitle from "../components/PageTitle";
 import GrossProfitMarginCalculator from "../features/gross-profit-calculation/GrossProfitMarginCalculator";
+import Ad from "../components/Ad";
 
 function GrossProfitCalculator() {
   usePageMetadata({
@@ -105,6 +106,11 @@ function GrossProfitCalculator() {
 
       {/* ツール本体 */}
       <GrossProfitMarginCalculator />
+
+      {/* ツール直下の広告枠 */}
+      <Box my={4}>
+        <Ad position="inline" label="ツール直下 広告枠（関連サービス・仕入先等）" />
+      </Box>
 
       {/* 実務解説コンテンツエリア */}
       <VStack

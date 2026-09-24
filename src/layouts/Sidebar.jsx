@@ -16,6 +16,7 @@ import {
   PiCaretDown,
   PiCaretRight
 } from "react-icons/pi";
+import Ad from "../components/Ad";
 
 const CATEGORIES = [
   {
@@ -127,6 +128,11 @@ const Sidebar = () => {
             </div>
           );
         })}
+
+        {/* サイドバー広告枠 */}
+        <div className="px-3 mt-4 mb-2">
+          <Ad position="sidebar" />
+        </div>
       </div>
 
       {/* Footer / User info */}

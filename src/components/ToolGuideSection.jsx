@@ -31,6 +31,7 @@ import {
   PiTable,
   PiWarningCircle,
 } from "react-icons/pi";
+import Ad from "./Ad";
 
 /**
  * ツール下部に表示する詳細解説・ガイドセクション
@@ -68,15 +69,20 @@ const ToolGuideSection = ({
   };
 
   return (
-    <VStack
-      gap={10}
-      align="stretch"
-      mt={12}
-      pt={8}
-      borderTop="1px solid"
-      borderColor="gray.200"
-      className="font-sans text-notion-text"
-    >
+    <Box>
+      {/* ツール直下の広告枠 */}
+      <Box mt={6} mb={8}>
+        <Ad position="inline" />
+      </Box>
+
+      <VStack
+        gap={10}
+        align="stretch"
+        pt={8}
+        borderTop="1px solid"
+        borderColor="gray.200"
+        className="font-sans text-notion-text"
+      >
       {/* 構造化データ */}
       {faqs.length > 0 && (
         <script
@@ -366,7 +372,8 @@ const ToolGuideSection = ({
         </Box>
       )}
     </VStack>
-  );
+  </Box>
+);
 };
 
 ToolGuideSection.propTypes = {
