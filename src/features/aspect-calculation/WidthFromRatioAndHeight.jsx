@@ -1,5 +1,4 @@
 import {
-  ButtonGroup,
   Grid,
   Heading,
   HStack,
@@ -10,35 +9,23 @@ import {
   useBreakpointValue,
   useToast,
 } from "@chakra-ui/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { css } from "@emotion/react";
 import NumberInputForm from "../../components/NumberInputForm";
 import MainContentsHeading from "../../components/MainContentsHeading";
 import ExecuteButton from "../../components/ExecuteButton";
 import { FiRefreshCw } from "react-icons/fi";
-
-const ASPECT_OPTIONS = [
-  { label: "黄金比（1 : 1.618）", value: "1" },
-  { label: "黄金比（1.618 : 1）", value: "2" },
-  { label: "白銀比（1 : 1.414）", value: "3" },
-  { label: "白銀比（1.414 : 1）", value: "4" },
-  { label: "16 : 9", value: "5" },
-  { label: "9 : 16", value: "6" },
-  { label: "4 : 3", value: "7" },
-  { label: "3 : 4", value: "8" },
-  { label: "任意の比率", value: "9" },
-];
+import {
+  ASPECT_OPTIONS,
+  formatDimension,
+  resolveAspectRatio,
+} from "./aspectRatioUtils";
 
 const WidthFromRatioAndHeight = () => {
-  const [widthSize, setWidthSize] = useState(0);
   const [heightSize, setHeightSize] = useState(0);
   const [isSelectedOption, setIsSelectedOption] = useState("1");
   const [widthRatio, setWidthRatio] = useState(0);
   const [heightRatio, setHeightRatio] = useState(0);
-  const [hasZeroValue, setHasZeroValue] = useState(false);
-  const [hasZeroOptionWidthValue, setHasZeroOptionWidthValue] = useState(false);
-  const [hasZeroOptionHeightValue, setHasZeroOptionHeightValue] =
-    useState(false);
   const [optionalRatioFlag, setOptionalRatioFlag] = useState(false);
 
   const toast = useToast();
@@ -47,10 +34,18 @@ const WidthFromRatioAndHeight = () => {
     md: "top",
   });
 
+  const widthSize = useMemo(() => {
+    if (heightSize <= 0) {
+      return 0;
+    }
+    const ratio = resolveAspectRatio(isSelectedOption, widthRatio, heightRatio);
+    if (!ratio) {
+      return 0;
+    }
+    return formatDimension((heightSize / ratio.ratioH) * ratio.ratioW);
+  }, [heightSize, isSelectedOption, widthRatio, heightRatio]);
+
   const handleInputNum = (func) => (valueString) => {
-    setHasZeroValue(false);
-    setHasZeroOptionWidthValue(false);
-    setHasZeroOptionHeightValue(false);
     const value = parseInt(valueString, 10);
     func(isNaN(value) ? 0 : value);
   };
@@ -66,66 +61,12 @@ const WidthFromRatioAndHeight = () => {
     setIsSelectedOption(value);
   };
 
-  const calculateWidth = () => {
-    if (heightSize <= 0) {
-      setHasZeroValue(true);
-      return;
-    }
-    let calculatedWidth = 0;
-    if (isSelectedOption === "1") {
-      calculatedWidth = heightSize / 1.618;
-    } else if (isSelectedOption === "2") {
-      calculatedWidth = heightSize * 1.618;
-    } else if (isSelectedOption === "3") {
-      calculatedWidth = heightSize / 1.414;
-    } else if (isSelectedOption === "4") {
-      calculatedWidth = heightSize * 1.414;
-    } else if (isSelectedOption === "5") {
-      calculatedWidth = (heightSize / 9) * 16;
-    } else if (isSelectedOption === "6") {
-      calculatedWidth = (heightSize / 16) * 9;
-    } else if (isSelectedOption === "7") {
-      calculatedWidth = (heightSize / 3) * 4;
-    } else if (isSelectedOption === "8") {
-      calculatedWidth = (heightSize / 4) * 3;
-    } else if (isSelectedOption === "9") {
-      if (widthRatio <= 0 || heightRatio <= 0) {
-        if (widthRatio <= 0) {
-          setHasZeroOptionWidthValue(true);
-        }
-        if (heightRatio <= 0) {
-          setHasZeroOptionHeightValue(true);
-        }
-        return;
-      } else {
-        calculatedWidth = (heightSize / heightRatio) * widthRatio;
-      }
-    }
-    const formattedWidth =
-      calculatedWidth % 1 !== 0
-        ? parseFloat(calculatedWidth.toFixed(4))
-        : calculatedWidth;
-    setWidthSize(formattedWidth);
-
-    toast({
-      title: "計算が完了しました",
-      status: "success",
-      duration: 1500,
-      isClosable: true,
-      position: toastPosition,
-    });
-  };
-
   const resetForm = () => {
-    setWidthSize(0);
     setHeightSize(0);
     setIsSelectedOption("1");
     setWidthRatio(0);
     setHeightRatio(0);
     setOptionalRatioFlag(false);
-    setHasZeroValue(false);
-    setHasZeroOptionWidthValue(false);
-    setHasZeroOptionHeightValue(false);
 
     toast({
       title: "計算条件をリセットしました",
@@ -164,8 +105,6 @@ const WidthFromRatioAndHeight = () => {
               id={"h-size"}
               label={"縦幅（px）"}
               value={heightSize}
-              errorMessage="縦幅の値が0です"
-              isInvalid={hasZeroValue}
               onChange={handleInputNum(setHeightSize)}
             />
             <Stack>
@@ -207,36 +146,27 @@ const WidthFromRatioAndHeight = () => {
                   <NumberInputForm
                     id={"width-ratio"}
                     value={widthRatio}
-                    errorMessage="値が0です"
-                    isInvalid={hasZeroOptionWidthValue}
                     onChange={handleInputNum(setWidthRatio)}
                   />
                   <Text as={"span"}>:</Text>
                   <NumberInputForm
                     id={"height-ratio"}
                     value={heightRatio}
-                    isInvalid={hasZeroOptionHeightValue}
-                    errorMessage="値が0です"
                     onChange={handleInputNum(setHeightRatio)}
                   />
                 </HStack>
               </Stack>
             )}
           </HStack>
-          <ButtonGroup
-            display={"grid"}
-            gridTemplateColumns={"repeat(2, 1fr)"}
-            width={"100%"}
-            gap={2}
-          >
-            <ExecuteButton buttonFunc={calculateWidth} text="計算する" />
-            <ExecuteButton
-              icon={<FiRefreshCw />}
-              variant="outline"
-              buttonFunc={resetForm}
-              text="リセット"
-            />
-          </ButtonGroup>
+          <Text fontSize="xs" color="colorGrayDark">
+            ※ 数値や比率を入力・変更するとリアルタイムで自動計算されます。
+          </Text>
+          <ExecuteButton
+            icon={<FiRefreshCw />}
+            variant="outline"
+            buttonFunc={resetForm}
+            text="リセット"
+          />
         </Stack>
         <Stack
           gap={4}

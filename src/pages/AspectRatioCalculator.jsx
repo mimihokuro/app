@@ -6,14 +6,16 @@ import ToolGuideSection from "../components/ToolGuideSection";
 
 function AspectRatioCalculator() {
   usePageMetadata({
-    title: "アスペクト比計算ツール（画像比率・アスペクト比の計算） | EC Tool Crate",
+    title:
+      "アスペクト比計算ツール（画像比率・アスペクト比の計算） | EC Tool Crate",
     description:
       "画像の横幅や縦幅からアスペクト比（画面比率）を自動計算し、比率に応じたピクセルサイズを算出します。ECバナーやSNS画像、動画の縦横比の確認・計算に最適です。",
     canonicalUrl: "https://ec-tool-crate.com/aspect-ratio-calculator",
-    ogTitle: "アスペクト比計算ツール（画像比率・アスペクト比の計算） | EC Tool Crate",
+    ogTitle:
+      "アスペクト比計算ツール（画像比率・アスペクト比の計算） | EC Tool Crate",
     ogDescription:
       "画像の横幅や縦幅からアスペクト比（画面比率）を自動計算し、比率に応じたサイズを算出します。",
-    ogType: "website"
+    ogType: "website",
   });
 
   const guideData = {
@@ -24,24 +26,34 @@ function AspectRatioCalculator() {
       {
         title: "最大公約数（GCD）によるアスペクト比の判定",
         formula: "アスペクト比 W : H = (幅 ÷ GCD) : (高さ ÷ GCD)",
-        description: "画像の幅と高さの最大公約数（Greatest Common Divisor）を求め、最も単純な整数比に約分して比率を算出します。",
-        example: "1920px × 1080px の場合 → 最大公約数は120なので (1920÷120) : (1080÷120) = 16 : 9",
+        description:
+          "画像の幅と高さの最大公約数（Greatest Common Divisor）を求め、最も単純な整数比に約分して比率を算出します。",
+        example:
+          "1920px × 1080px の場合 → 最大公約数は120なので (1920÷120) : (1080÷120) = 16 : 9",
       },
       {
         title: "横幅と比率からの高さ計算",
         formula: "高さ = 指定した横幅 × (比率の高さ ÷ 比率の幅)",
-        description: "アスペクト比を維持したまま、指定した横幅に対して対応する高さをピクセル単位で算出します。",
+        description:
+          "アスペクト比を維持したまま、指定した横幅に対して対応する高さをピクセル単位で算出します。",
         example: "比率 3:2 で横幅を600pxにする場合 → 600 × (2÷3) = 400px",
       },
       {
         title: "高さと比率からの横幅計算",
         formula: "横幅 = 指定した高さ × (比率の幅 ÷ 比率の高さ)",
-        description: "バナー枠などの高さが決まっている場合に、アスペクト比に合わせた横幅を算出します。",
+        description:
+          "バナー枠などの高さが決まっている場合に、アスペクト比に合わせた横幅を算出します。",
       },
     ],
     benchmarkTable: {
-      title: "【主要プラットフォーム別】推奨アスペクト比と標準ピクセルサイズ一覧",
-      headers: ["プラットフォーム / 用途", "標準アスペクト比", "推奨ピクセルサイズ", "制作・運用のポイント"],
+      title:
+        "【主要プラットフォーム別】推奨アスペクト比と標準ピクセルサイズ一覧",
+      headers: [
+        "プラットフォーム / 用途",
+        "標準アスペクト比",
+        "推奨ピクセルサイズ",
+        "制作・運用のポイント",
+      ],
       rows: [
         [
           "楽天市場（商品メイン画像）",
@@ -83,7 +95,8 @@ function AspectRatioCalculator() {
     },
     proTips: [
       {
-        title: "Retina（高精細）ディスプレイ対応のため『等倍の2倍サイズ』で書き出す",
+        title:
+          "Retina（高精細）ディスプレイ対応のため『等倍の2倍サイズ』で書き出す",
         description:
           "スマホやMacのRetinaディスプレイでは、表示領域（CSSピクセル）の2倍の物理解像度があります。例えば画面上で『幅300px × 高さ300px』で表示させたいバナーは、画像ファイル自体を『600px × 600px』で書き出すことでボヤけず鮮明に表示されます。",
       },
@@ -127,7 +140,8 @@ function AspectRatioCalculator() {
           "画面や画像の「横の長さと縦の長さの比率」のことです。「幅 : 高さ」の比率で表され、数値が同じであればピクセルサイズが異なっても同じ形の四角形（縦横比）になります。",
       },
       {
-        question: "アスペクト比を維持せずに画像サイズを変更するとどうなりますか？",
+        question:
+          "アスペクト比を維持せずに画像サイズを変更するとどうなりますか？",
         answer:
           "比率を無視して幅や高さを変更すると、被写体（人物や商品）が横に潰れたり縦に伸びたりして不自然な歪みが生じます。商品の魅力を損なわないために比率維持は極めて重要です。",
       },
@@ -144,7 +158,7 @@ function AspectRatioCalculator() {
       <PageTitle
         pageTitle={"📐 アスペクト比計算ツール"}
         pageDescription={
-          "画像の幅や高さからアスペクト比を算出、または指定した比率に合わせて幅・高さを計算するためのツールです。"
+          "画像の幅や高さからアスペクト比を算出、または指定した比率に合わせて幅・高さを計算するためのツールです。\n数値や比率を入力するとリアルタイムで自動計算されます。"
         }
       />
       <AspectCalculationTypeTabs />

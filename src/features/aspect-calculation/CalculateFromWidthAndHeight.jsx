@@ -5,7 +5,6 @@ import {
   Text,
   useToast,
   useBreakpointValue,
-  ButtonGroup,
   Box,
   Icon,
   CloseButton,
@@ -19,13 +18,11 @@ import NumberInputForm from "../../components/NumberInputForm";
 import MainContentsHeading from "../../components/MainContentsHeading";
 import ExecuteButton from "../../components/ExecuteButton";
 import { FiRefreshCw, FiUploadCloud } from "react-icons/fi";
+import { gcd } from "./aspectRatioUtils";
 
 const CalculateFromWidthAndHeight = () => {
   const [widthSize, setWidthSize] = useState(0);
   const [heightSize, setHeightSize] = useState(0);
-  const [resultAspect, setResultAspect] = useState("－");
-  const [hasZeroInWidth, setHasZeroInWidth] = useState(false);
-  const [hasZeroInHeight, setHasZeroInHeight] = useState(false);
 
   // 画像アップロード用のステート
   const [imagePreview, setImagePreview] = useState(null);
@@ -39,6 +36,14 @@ const CalculateFromWidthAndHeight = () => {
     md: "top",
   });
 
+  const resultAspect = useMemo(() => {
+    if (widthSize <= 0 || heightSize <= 0) {
+      return "－";
+    }
+    const commonDivisor = gcd(widthSize, heightSize);
+    return `${widthSize / commonDivisor} : ${heightSize / commonDivisor}`;
+  }, [widthSize, heightSize]);
+
   const ASPECT_RATIO_ITEMS = useMemo(
     () => [
       {
@@ -46,31 +51,18 @@ const CalculateFromWidthAndHeight = () => {
         label: "横幅（px）",
         type: widthSize,
         func: setWidthSize,
-        errorMessage: "横幅の値が0です",
-        hasError: hasZeroInWidth,
       },
       {
         id: "height-size",
         label: "縦幅（px）",
         type: heightSize,
         func: setHeightSize,
-        errorMessage: "縦幅の値が0です",
-        hasError: hasZeroInHeight,
       },
     ],
-    [
-      widthSize,
-      heightSize,
-      hasZeroInWidth,
-      hasZeroInHeight,
-      setWidthSize,
-      setHeightSize,
-    ]
+    [widthSize, heightSize]
   );
 
   const handleInputNum = (func) => (valueString) => {
-    setHasZeroInWidth(false);
-    setHasZeroInHeight(false);
     const value = parseInt(valueString, 10);
     func(isNaN(value) ? 0 : value);
   };
@@ -100,16 +92,6 @@ const CalculateFromWidthAndHeight = () => {
         setHeightSize(h);
         setImagePreview(e.target.result);
         setFileName(file.name);
-
-        // 画像サイズからアスペクト比を自動算出
-        function gcd(a, b) {
-          return b === 0 ? a : gcd(b, a % b);
-        }
-        const commonDivisor = gcd(w, h);
-        const ratioWidth = w / commonDivisor;
-        const ratioHeight = h / commonDivisor;
-
-        setResultAspect(`${ratioWidth} : ${ratioHeight}`);
 
         toast({
           title: "画像を読み込みました",
@@ -146,45 +128,9 @@ const CalculateFromWidthAndHeight = () => {
     }
   };
 
-  const calculateAspectRatio = () => {
-    setHasZeroInWidth(false);
-    setHasZeroInHeight(false);
-    if (widthSize <= 0 || heightSize <= 0) {
-      setResultAspect("-");
-
-      if (heightSize <= 0) {
-        setHasZeroInHeight(true);
-      }
-      if (widthSize <= 0) {
-        setHasZeroInWidth(true);
-      }
-      return;
-    }
-
-    function gcd(a, b) {
-      return b === 0 ? a : gcd(b, a % b);
-    }
-
-    const commonDivisor = gcd(widthSize, heightSize);
-    const ratioWidth = widthSize / commonDivisor;
-    const ratioHeight = heightSize / commonDivisor;
-
-    setResultAspect(`${ratioWidth} : ${ratioHeight}`);
-    toast({
-      title: "計算が完了しました",
-      status: "success",
-      duration: 1500,
-      isClosable: true,
-      position: toastPosition,
-    });
-  };
-
   const resetForm = () => {
     setWidthSize(0);
     setHeightSize(0);
-    setResultAspect("－");
-    setHasZeroInWidth(false);
-    setHasZeroInHeight(false);
     setImagePreview(null);
     setFileName("");
     toast({
@@ -329,28 +275,21 @@ const CalculateFromWidthAndHeight = () => {
                       label={item.label}
                       value={item.type}
                       onChange={handleInputNum(item.func)}
-                      errorMessage={item.errorMessage}
-                      isInvalid={item.hasError}
                     />
                   </Stack>
                 );
               })}
             </Stack>
           </Stack>
-          <ButtonGroup
-            display={"grid"}
-            gridTemplateColumns={"repeat(2, 1fr)"}
-            width={"100%"}
-            gap={2}
-          >
-            <ExecuteButton buttonFunc={calculateAspectRatio} text="計算する" />
-            <ExecuteButton
-              icon={<FiRefreshCw />}
-              variant="outline"
-              buttonFunc={resetForm}
-              text="リセット"
-            />
-          </ButtonGroup>
+          <Text fontSize="xs" color="colorGrayDark">
+            ※ 数値を入力・変更するとリアルタイムで自動計算されます。
+          </Text>
+          <ExecuteButton
+            icon={<FiRefreshCw />}
+            variant="outline"
+            buttonFunc={resetForm}
+            text="リセット"
+          />
         </Stack>
         <Stack
           gap={4}

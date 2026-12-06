@@ -56,6 +56,7 @@ const PageTitle = ({ pageTitle, pageDescription }) => {
           fontSize={{ base: "15px", md: "17px" }} 
           color="colorGrayDark" 
           lineHeight="1.5"
+          whiteSpace="pre-line"
           className="mt-1"
         >
           {pageDescription}
