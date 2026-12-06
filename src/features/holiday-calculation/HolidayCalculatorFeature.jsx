@@ -460,29 +460,90 @@ ${companyName ? companyName : "EC Tool Crate"}`;
                 borderRadius="xl"
                 shadow="sm"
               >
-                <MainContentsHeading heading="集計結果" />
+                <MainContentsHeading heading="集計結果（休日数）" />
 
-                {/* メイン結果：実働日数 */}
-                <Box my={4} p={4} bg="white" borderRadius="xl" border="1px solid" borderColor="green.200">
-                  <Text fontSize={{ base: "xs", md: "sm" }} color="gray.600" fontWeight="bold">
-                    実働日数（稼働日・出勤日数）
-                  </Text>
+                {/* メイン結果：合計休日数 */}
+                <Box
+                  my={4}
+                  p={{ base: 4, md: 5 }}
+                  bg="white"
+                  borderRadius="xl"
+                  border="1px solid"
+                  borderColor="green.200"
+                  shadow="xs"
+                >
+                  <Flex justify="space-between" align="center" mb={1} flexWrap="wrap" gap={1}>
+                    <Text fontSize={{ base: "xs", md: "sm" }} color="gray.600" fontWeight="bold">
+                      合計休日数（年間・期間休日）
+                    </Text>
+                    {periodCalc.isValid && periodCalc.totalDays > 0 && (
+                      <Badge colorScheme="green" variant="subtle" px={2} py={0.5} borderRadius="md" fontSize="xs">
+                        休日割合 {((periodCalc.holidayCount / periodCalc.totalDays) * 100).toFixed(1)}%
+                      </Badge>
+                    )}
+                  </Flex>
+
                   <Flex align="baseline" gap={2} my={1}>
                     <Text
-                      fontSize={{ base: "36px", md: "44px" }}
+                      fontSize={{ base: "40px", md: "52px" }}
                       fontWeight="bold"
                       color="green.700"
                       className="font-mono leading-none"
                     >
-                      {periodCalc.isValid ? periodCalc.workingDays : 0}
+                      {periodCalc.isValid ? periodCalc.holidayCount : 0}
                     </Text>
-                    <Text fontSize="lg" fontWeight="bold" color="gray.700">
+                    <Text fontSize="xl" fontWeight="bold" color="gray.700">
                       日
                     </Text>
                   </Flex>
-                  <Text fontSize="xs" color="gray.500">
-                    全 {periodCalc.totalDays} 日間中の実質営業日数
-                  </Text>
+
+                  <Box fontSize="xs" color="gray.600" mt={2}>
+                    <Text>
+                      全 {periodCalc.totalDays} 日間中の総休日数
+                    </Text>
+                    {periodCalc.isValid && (
+                      <Flex gap={2} mt={1} color="gray.500" flexWrap="wrap" fontSize="11px">
+                        <Text>カレンダー休日: {periodCalc.calendarHolidayCount}日</Text>
+                        {periodCalc.extraHolidays > 0 && (
+                          <>
+                            <Text>•</Text>
+                            <Text>追加休日: +{periodCalc.extraHolidays}日</Text>
+                          </>
+                        )}
+                        {periodCalc.totalDays >= 28 && (
+                          <>
+                            <Text>•</Text>
+                            <Text>
+                              月平均 約 {(periodCalc.holidayCount / (periodCalc.totalDays / 30.416)).toFixed(1)} 日休
+                            </Text>
+                          </>
+                        )}
+                      </Flex>
+                    )}
+                  </Box>
+
+                  {/* 1年間相当（360日以上）の場合の年間休日水準の目安 */}
+                  {periodCalc.isValid && periodCalc.totalDays >= 360 && (
+                    <Box
+                      mt={3.5}
+                      pt={2.5}
+                      borderTop="1px dashed"
+                      borderColor="green.200"
+                      fontSize="xs"
+                      color="gray.600"
+                    >
+                      <Text fontWeight="bold" color="green.800" mb={0.5}>
+                        💡 年間休日数の目安
+                      </Text>
+                      <Text lineHeight="tall">
+                        {periodCalc.holidayCount >= 120
+                          ? `年間休日 ${periodCalc.holidayCount}日 は、完全週休2日（土日祝休み）＋季節休暇を含む標準〜多めの水準です。`
+                          : periodCalc.holidayCount >= 105
+                          ? `年間休日 ${periodCalc.holidayCount}日 は、労働基準法の法定労働時間（週40時間）を満たす標準的な水準です。`
+                          : `年間休日 ${periodCalc.holidayCount}日 は、シフト制や隔週休などで見られる水準です（所定8時間の場合、労基法下限の目安は年間約105日）。`}
+                      </Text>
+                    </Box>
+                  )}
                 </Box>
 
                 {/* サブ結果グリッド */}
@@ -504,16 +565,16 @@ ${companyName ? companyName : "EC Tool Crate"}`;
                       >
                         <Box p={4} bg="white" border="1px solid" borderColor="gray.200" borderRadius="lg">
                           <Text fontSize={{ base: "xs", md: "sm" }} color="gray.600" fontWeight="bold">
-                            合計休日数
+                            実働日数（稼働日・出勤日数）
                           </Text>
                           <Flex align="baseline" gap={1.5} my={1}>
-                            <Text fontSize="24px" fontWeight="bold" color="red.600" className="font-mono">
-                              {periodCalc.isValid ? periodCalc.holidayCount : 0}
+                            <Text fontSize="24px" fontWeight="bold" color="gray.700" className="font-mono">
+                              {periodCalc.isValid ? periodCalc.workingDays : 0}
                             </Text>
                             <Text fontSize="xs" color="gray.600">日</Text>
                           </Flex>
                           <Text fontSize="11px" color="gray.500">
-                            期間中の総休日数
+                            期間中の実質営業・出勤日数
                           </Text>
                         </Box>
 
