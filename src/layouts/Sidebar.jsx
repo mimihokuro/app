@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 import {
   PiHouse,
@@ -21,7 +21,6 @@ import Ad from "../components/Ad";
 const CATEGORIES = [
   {
     category: "EC / Marketing",
-    icon: PiCalculator,
     tools: [
       { id: 'gross-profit', title: "粗利計算ツール", url: "/gross-profit-calculator", icon: PiCalculator },
       { id: 'wholesale-price', title: "卸価格計算ツール", url: "/wholesale-price-calculator", icon: PiCoins },
@@ -32,7 +31,6 @@ const CATEGORIES = [
   },
   {
     category: "Developer Utilities",
-    icon: PiFrameCorners,
     tools: [
       { id: 'aspect-ratio', title: "アスペクト比計算ツール", url: "/aspect-ratio-calculator", icon: PiFrameCorners },
       { id: 'qr-code', title: "QRコード生成ツール", url: "/qr-code-generator", icon: PiQrCode },
@@ -41,7 +39,6 @@ const CATEGORIES = [
   },
   {
     category: "Design / Text",
-    icon: PiTextT,
     tools: [
       { id: 'character-counter', title: "文字数カウントツール", url: "/character-counter", icon: PiTextT }
     ]
@@ -74,52 +71,76 @@ const Sidebar = () => {
 
       {/* Navigation */}
       <div className="flex-1 overflow-y-auto py-2">
-        <div className="px-3 pb-2 text-xs font-semibold text-notion-textLight tracking-wider">
-          EC TOOL CRATE
-        </div>
-        
-        <NavLink 
+        <NavLink
           to="/"
-          className={({ isActive }) => 
-            `px-4 py-1.5 flex items-center gap-2 cursor-pointer text-sm transition-colors rounded mx-2 mb-2 ${
-              isActive ? 'bg-notion-hover font-medium' : 'hover:bg-notion-hover text-notion-text'
+          className={({ isActive }) =>
+            `px-3 py-2 flex items-center gap-2.5 cursor-pointer text-sm transition-colors rounded-md mx-2 mb-3 ${
+              isActive
+                ? 'bg-[#e8f5ef] text-[#0f7b4b] font-semibold'
+                : 'hover:bg-notion-hover text-notion-text font-medium'
             }`
           }
         >
-          <PiHouse className="text-lg text-notion-textLight" />
-          Home (All Tools)
+          {({ isActive }) => (
+            <>
+              <PiHouse className={`text-lg flex-shrink-0 ${isActive ? 'text-[#0f7b4b]' : 'text-notion-textLight'}`} />
+              <span className="truncate">Home (All Tools)</span>
+            </>
+          )}
         </NavLink>
 
         {CATEGORIES.map((cat, idx) => {
           const isOpen = openCategories[cat.category];
-          const CategoryIcon = cat.icon;
           return (
-            <div key={idx} className="mt-4">
-              <div 
-                className="px-4 py-1 flex items-center gap-2 text-sm font-medium text-notion-textLight cursor-pointer hover:bg-notion-hover rounded mx-2"
+            <div
+              key={idx}
+              className={idx === 0 ? "pt-2 border-t border-notion-border/70 mx-2" : "mt-4 pt-3 border-t border-notion-border/70 mx-2"}
+            >
+              <button
+                type="button"
+                className="w-full px-2 py-1.5 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-notion-textLight/80 hover:text-notion-text hover:bg-notion-hover/60 rounded transition-colors cursor-pointer"
                 onClick={() => toggleCategory(cat.category)}
+                aria-expanded={isOpen}
               >
-                {isOpen ? <PiCaretDown className="text-xs" /> : <PiCaretRight className="text-xs" />}
-                <CategoryIcon className="text-lg" />
-                <span className="truncate">{cat.category}</span>
-              </div>
-              
+                <span className="flex items-center gap-1.5 truncate">
+                  {isOpen ? (
+                    <PiCaretDown className="text-[11px] flex-shrink-0 opacity-75" />
+                  ) : (
+                    <PiCaretRight className="text-[11px] flex-shrink-0 opacity-75" />
+                  )}
+                  <span className="truncate">{cat.category}</span>
+                </span>
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-notion-border/60 text-notion-textLight leading-none flex-shrink-0">
+                  {cat.tools.length}
+                </span>
+              </button>
+
               {isOpen && (
-                <div className="mt-1 flex flex-col gap-0.5">
+                <div className="mt-1 flex flex-col gap-0.5 pl-2">
                   {cat.tools.map(tool => {
                     const ToolIcon = tool.icon;
                     return (
-                      <NavLink 
+                      <NavLink
                         key={tool.id}
                         to={tool.url}
-                        className={({ isActive }) => 
-                          `pl-9 pr-4 py-1.5 flex items-center gap-2 cursor-pointer text-sm transition-colors rounded mx-2 ${
-                            isActive ? 'bg-notion-hover font-medium text-notion-text' : 'hover:bg-notion-hover text-notion-textLight hover:text-notion-text'
+                        className={({ isActive }) =>
+                          `px-2.5 py-1.5 flex items-center gap-2.5 cursor-pointer text-[13.5px] transition-colors rounded-md ${
+                            isActive
+                              ? 'bg-[#e8f5ef] text-[#0f7b4b] font-semibold'
+                              : 'hover:bg-notion-hover text-notion-text/85 hover:text-notion-text'
                           }`
                         }
                       >
-                        <ToolIcon className="text-lg flex-shrink-0" />
-                        <span className="truncate">{tool.title}</span>
+                        {({ isActive }) => (
+                          <>
+                            <ToolIcon
+                              className={`text-[17px] flex-shrink-0 ${
+                                isActive ? 'text-[#0f7b4b]' : 'text-notion-textLight'
+                              }`}
+                            />
+                            <span className="truncate">{tool.title}</span>
+                          </>
+                        )}
                       </NavLink>
                     );
                   })}
@@ -130,7 +151,7 @@ const Sidebar = () => {
         })}
 
         {/* サイドバー広告枠 */}
-        <div className="px-3 mt-4 mb-2">
+        <div className="px-3 mt-5 mb-2">
           <Ad position="sidebar" />
         </div>
       </div>
