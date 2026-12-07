@@ -12,7 +12,7 @@ import {
   Divider,
   AbsoluteCenter,
 } from "@chakra-ui/react";
-import { useMemo, useState, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { css } from "@emotion/react";
 import NumberInputForm from "../../components/NumberInputForm";
 import MainContentsHeading from "../../components/MainContentsHeading";
@@ -68,44 +68,69 @@ const CalculateFromWidthAndHeight = () => {
   };
 
   // 画像読み込みとアスペクト比の自動計算
-  const handleImageLoad = (file) => {
-    if (!file || !file.type.startsWith("image/")) {
-      toast({
-        title: "無効なファイルです",
-        description: "画像ファイル（PNG, JPEG, WebP, GIFなど）を選択してください。",
-        status: "error",
-        duration: 3000,
-        isClosable: true,
-        position: toastPosition,
-      });
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const w = img.naturalWidth;
-        const h = img.naturalHeight;
-
-        setWidthSize(w);
-        setHeightSize(h);
-        setImagePreview(e.target.result);
-        setFileName(file.name);
-
+  const handleImageLoad = useCallback(
+    (file) => {
+      if (!file || !file.type.startsWith("image/")) {
         toast({
-          title: "画像を読み込みました",
-          description: `サイズ: ${w}px × ${h}px として比率を計算しました。`,
-          status: "success",
-          duration: 2000,
+          title: "無効なファイルです",
+          description: "画像ファイル（PNG, JPEG, WebP, GIFなど）を選択してください。",
+          status: "error",
+          duration: 3000,
           isClosable: true,
           position: toastPosition,
         });
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+
+          setWidthSize(w);
+          setHeightSize(h);
+          setImagePreview(e.target.result);
+          setFileName(file.name || "クリップボードの画像");
+
+          toast({
+            title: "画像を読み込みました",
+            description: `サイズ: ${w}px × ${h}px として比率を計算しました。`,
+            status: "success",
+            duration: 2000,
+            isClosable: true,
+            position: toastPosition,
+          });
+        };
+        img.src = e.target.result;
       };
-      img.src = e.target.result;
+      reader.readAsDataURL(file);
+    },
+    [toast, toastPosition]
+  );
+
+  // クリップボードからの画像貼り付け（Ctrl+V / Cmd+V）に対応
+  useEffect(() => {
+    const handlePaste = (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+            handleImageLoad(file);
+            return;
+          }
+        }
+      }
     };
-    reader.readAsDataURL(file);
-  };
+
+    window.addEventListener("paste", handlePaste);
+    return () => window.removeEventListener("paste", handlePaste);
+  }, [handleImageLoad]);
 
   // ドラッグ＆ドロップ用のイベントハンドラー
   const handleDrag = (e) => {
@@ -169,7 +194,7 @@ const CalculateFromWidthAndHeight = () => {
           {/* 方法 1: 画像から自動取得 */}
           <Stack gap={2}>
             <Text fontSize="sm" fontWeight="bold" color="primary">
-              方法 1：画像ファイルから取得
+              方法 1：画像ファイル・クリップボードから取得
             </Text>
             <Box
               border="2px dashed"
@@ -197,7 +222,7 @@ const CalculateFromWidthAndHeight = () => {
               <VStack gap={1}>
                 <Icon as={FiUploadCloud} boxSize={6} color={isDragActive ? "primary" : "colorGrayDark"} />
                 <Text fontSize="xs" fontWeight="bold">
-                  ここに画像をドラッグ＆ドロップ、またはクリックして選択
+                  ドラッグ＆ドロップ、クリックして選択、または Ctrl+V (⌘+V) で貼り付け
                 </Text>
                 <Text fontSize="10px" color="colorGrayDark">
                   PNG, JPEG, WebP, GIF など (サイズを取得して自動計算します)
